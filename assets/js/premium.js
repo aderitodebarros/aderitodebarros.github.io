@@ -213,3 +213,110 @@
   paint();
   setInterval(paint, 3200);
 })();
+
+/* ==========================================================================
+   GitHub telemetry bar — live data, cached 1h, silent failure
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var contribEl = document.querySelector('[data-gh="contrib"]');
+  var lastPushEl = document.querySelector('[data-gh="lastPush"]');
+  var buildEl = document.querySelector('[data-gh="build"]');
+  if (!contribEl && !lastPushEl && !buildEl) return;
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (buildEl) {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    buildEl.textContent = 'build ' + d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' · live';
+  }
+
+  function rel(ts) {
+    if (!ts) return 'recentemente';
+    var diff = (Date.now() - new Date(ts).getTime()) / 1000;
+    if (diff < 60) return Math.max(1, Math.floor(diff)) + 's atrás';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm atrás';
+    if (diff < 86400) return Math.floor(diff / 3600) + 'h atrás';
+    if (diff < 604800) return Math.floor(diff / 86400) + 'd atrás';
+    if (diff < 2419200) return Math.floor(diff / 604800) + 'sem atrás';
+    return Math.floor(diff / 2628000) + 'mês atrás';
+  }
+
+  function renderSkeleton() {
+    if (!contribEl) return;
+    contribEl.innerHTML = '';
+    for (var w = 0; w < 52; w++) {
+      var col = document.createElement('div');
+      col.className = 'p-contrib-week';
+      for (var di = 0; di < 7; di++) {
+        col.appendChild(document.createElement('div')).className = 'p-contrib-cell';
+      }
+      contribEl.appendChild(col);
+    }
+  }
+
+  function renderContrib(days) {
+    if (!contribEl || !days || !days.length) return;
+    contribEl.innerHTML = '';
+    var totalWeeks = Math.min(52, Math.ceil(days.length / 7));
+    var startIdx = Math.max(0, days.length - totalWeeks * 7);
+    for (var w = 0; w < totalWeeks; w++) {
+      var col = document.createElement('div');
+      col.className = 'p-contrib-week';
+      for (var di = 0; di < 7; di++) {
+        var day = days[startIdx + w * 7 + di];
+        var cell = document.createElement('div');
+        cell.className = 'p-contrib-cell';
+        if (day) {
+          if (day.level) cell.setAttribute('data-l', day.level);
+          cell.title = day.count + ' contribuições · ' + day.date;
+        }
+        col.appendChild(cell);
+      }
+      contribEl.appendChild(col);
+    }
+  }
+
+  function renderLastPush(ts) {
+    if (!lastPushEl) return;
+    lastPushEl.textContent = rel(ts);
+    if (!reduce && ts) {
+      setInterval(function () { lastPushEl.textContent = rel(ts); }, 60000);
+    }
+  }
+
+  renderSkeleton();
+
+  var KEY = 'aderito:gh:v1', TTL = 60 * 60 * 1000;
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (raw && raw.data && (Date.now() - raw.ts) < TTL) {
+    renderContrib(raw.data.contributions);
+    renderLastPush(raw.data.lastPush);
+    return;
+  }
+
+  var p1 = fetch('https://api.github.com/users/aderitodebarros/events?per_page=30')
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .catch(function () { return []; });
+  var p2 = fetch('https://github-contributions-api.jogruber.de/v4/aderitodebarros?y=last')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; });
+
+  Promise.all([p1, p2]).then(function (results) {
+    var events = results[0] || [];
+    var contrib = results[1] || null;
+    var pushEvent = null;
+    for (var i = 0; i < events.length; i++) {
+      if (events[i].type === 'PushEvent') { pushEvent = events[i]; break; }
+    }
+    var lastPush = pushEvent ? pushEvent.created_at : (events[0] ? events[0].created_at : null);
+    var contributions = contrib && contrib.contributions ? contrib.contributions : [];
+    var data = { lastPush: lastPush, contributions: contributions };
+    try { localStorage.setItem(KEY, JSON.stringify({ data: data, ts: Date.now() })); } catch (e) {}
+    if (contributions.length) renderContrib(contributions);
+    renderLastPush(lastPush);
+  });
+})();
