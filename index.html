@@ -252,9 +252,9 @@
         <div class="row align-items-center py-5 mt-md-2 my-lg-3 my-xl-4 my-xxl-5">
           <div
             class="col-lg-7 order-lg-2 d-flex justify-content-center justify-content-lg-end mb-4 mb-md-5 mb-lg-0 pb-3 pb-md-0">
-            <div class="position-relative w-100 p-tilt" style="max-width: 640px;">
-              <!-- Mockup de janela de browser com um projeto real -->
-              <div class="rounded-4 overflow-hidden shadow-lg border p-browser">
+            <div class="p-hero-stage" style="max-width: 640px;">
+              <!-- Backdrop: site MUDESA atenuado em segundo plano -->
+              <div class="p-hero-backdrop rounded-4 overflow-hidden border" aria-hidden="true">
                 <div class="d-flex align-items-center px-3 py-2 bg-secondary border-bottom p-browser-bar">
                   <span class="d-block rounded-circle me-2" style="width: 11px; height: 11px; background: #ff5f57;"></span>
                   <span class="d-block rounded-circle me-2" style="width: 11px; height: 11px; background: #febc2e;"></span>
@@ -262,36 +262,25 @@
                   <span class="d-block ms-3 px-3 py-1 rounded-pill bg-body text-body-secondary text-truncate"
                     style="font-size: .8rem; max-width: 60%;">mudesa.co.mz</span>
                 </div>
-                <a href="https://mudesa.co.mz/" target="_blank" rel="noopener" aria-label="Abrir o site da MUDESA">
-                  <img class="d-block w-100" src="assets/img/trabalhos/mudesa.webp"
-                    alt="Site da MUDESA, desenvolvido por Adérito De Barros">
-                </a>
+                <img class="d-block w-100" src="assets/img/trabalhos/mudesa.webp"
+                  alt="Site da MUDESA, desenvolvido por Adérito De Barros">
               </div>
 
-              <!-- Editor de código a flutuar: "código → resultado" -->
-              <div class="p-code p-win d-none d-lg-block" aria-hidden="true">
-                <div class="p-win-bar">
-                  <span class="d" style="background:#ff5f57"></span><span class="d" style="background:#febc2e"></span><span class="d" style="background:#28c840"></span>
-                  <span class="p-win-name">PaymentController.php</span>
+              <!-- Foreground: telefone com fluxo M-Pesa em loop -->
+              <div class="p-phone-stage p-tilt" role="img" aria-label="Demonstração em loop de uma transacção M-Pesa, do produto à confirmação do pagamento e site entregue.">
+                <div class="p-phone">
+                  <div class="p-phone-notch" aria-hidden="true"></div>
+                  <div class="p-phone-screen" id="phoneScreen"></div>
                 </div>
-                <pre class="p-code-body"><span class="ln">1</span><span class="tok-c">// Pagamento via M-Pesa</span>
-<span class="ln">2</span><span class="tok-k">public function</span> <span class="tok-f">charge</span><span class="tok-p">(</span><span class="tok-v">$order</span><span class="tok-p">)</span>
-<span class="ln">3</span><span class="tok-p">{</span>
-<span class="ln">4</span>    <span class="tok-v">$res</span> = <span class="tok-v">Mpesa</span><span class="tok-p">::</span><span class="tok-f">c2b</span><span class="tok-p">([</span>
-<span class="ln">5</span>        <span class="tok-s">'amount'</span> =&gt; <span class="tok-v">$order</span>-&gt;total<span class="tok-p">,</span>
-<span class="ln">6</span>        <span class="tok-s">'phone'</span>  =&gt; <span class="tok-v">$order</span>-&gt;phone<span class="tok-p">,</span>
-<span class="ln">7</span>    <span class="tok-p">]);</span>
-<span class="ln">8</span>    <span class="tok-k">return</span> <span class="tok-v">$res</span>-&gt;<span class="tok-f">successful</span><span class="tok-p">();</span>
-<span class="ln">9</span><span class="tok-p">}</span></pre>
               </div>
             </div>
           </div>
           <div class="col-lg-5 order-lg-1 p-load">
             <span class="p-status"><span class="p-status-dot"></span>Disponível para novos projetos</span>
-            <h1 class="display-3 pb-sm-2 pb-md-3">Programador Full-Stack — do conceito ao <span class="p-mark">deploy</span></h1>
+            <h1 class="display-3 pb-sm-2 pb-md-3">Construo sites que aceitam <span class="p-mark">M-Pesa</span>, sem partir.</h1>
             <p class="fs-lg pb-xl-2 mb-5" style="max-width: 460px;">
-              Construo sites e aplicações web rápidas, seguras e escaláveis com Laravel e Vue.js — incluindo
-              integrações de pagamento como M-Pesa, E-Mola e Stripe.
+              Full-stack para PALOP — Laravel, Vue.js e integrações de pagamento (M-Pesa, E-Mola, Stripe) que vivem
+              em produção, não em demo.
             </p>
             <div class="d-flex flex-wrap gap-3">
               <a class="btn btn-lg btn-primary" href="#contacto">Vamos iniciar</a>

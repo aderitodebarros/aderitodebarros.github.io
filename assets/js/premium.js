@@ -153,3 +153,63 @@
     el.addEventListener('mouseleave', function () { el.style.transform = ''; });
   });
 })();
+
+/* ==========================================================================
+   Hero phone — M-Pesa flow animation
+   Independent IIFE, progressive enhancement, safe to fail silently.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var screen = document.getElementById('phoneScreen');
+  if (!screen) return;
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var FRAMES = [
+    // 1 · shop
+    '<div class="p-mp-eyebrow">MUDESA · loja</div>' +
+      '<div class="p-mp-card">Camisetas serigrafia<strong>2 500 MT</strong></div>' +
+      '<div class="p-mp-cta">Pagar com M-Pesa</div>',
+    // 2 · USSD dial
+    '<div class="p-mp-eyebrow">USSD</div>' +
+      '<div class="p-mp-ussd">*150*<span style="color:var(--p-ink)">00</span>#</div>' +
+      '<div class="p-mp-hint" style="margin-top:8px">a marcar…</div>' +
+      '<div class="p-mp-keys"><span class="p-mp-key">1</span><span class="p-mp-key">2</span><span class="p-mp-key">3</span></div>',
+    // 3 · PIN
+    '<div class="p-mp-eyebrow">M-Pesa</div>' +
+      '<div class="p-mp-line">Introduza o seu PIN para confirmar pagamento de <strong>2 500 MT</strong> a MUDESA</div>' +
+      '<div class="p-mp-pin">● ● ● _</div>' +
+      '<div class="p-mp-hint">a aguardar…</div>',
+    // 4 · success
+    '<div class="p-mp-success">' +
+      '<div class="p-mp-check">✓</div>' +
+      '<div class="p-mp-success-title">Pagamento confirmado</div>' +
+      '<div class="p-mp-success-meta">2 500 MT enviados a<br>MUDESA · ref MZ8421</div>' +
+    '</div>',
+    // 5 · site delivered
+    '<div class="p-mp-eyebrow">mudesa.co.mz</div>' +
+      '<div class="p-mp-site-bar">SOLUÇÕES EM<strong>GRÁFICA</strong></div>' +
+      '<div class="p-mp-toast p-mp-toast--ok">✓ encomenda confirmada</div>' +
+      '<div class="p-mp-toast p-mp-toast--info">recibo enviado por SMS</div>' +
+      '<div class="p-mp-hint">obrigado pela sua compra</div>'
+  ];
+
+  screen.innerHTML = '<div class="p-phone-frame"></div>';
+  var frame = screen.querySelector('.p-phone-frame');
+  if (reduce) {
+    frame.innerHTML = FRAMES[3]; // mostra "pagamento confirmado" sem ciclar
+    return;
+  }
+  var idx = 0;
+  var paint = function () {
+    frame.style.opacity = 0;
+    setTimeout(function () {
+      frame.innerHTML = FRAMES[idx];
+      frame.style.opacity = 1;
+      idx = (idx + 1) % FRAMES.length;
+    }, 160);
+  };
+  paint();
+  setInterval(paint, 3200);
+})();
